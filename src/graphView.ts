@@ -24,6 +24,16 @@ interface ColorGroup {
 	color: string;
 }
 
+interface NodeColors {
+	folder: string;
+	folderExpanded: string;
+	file: string;
+	tag: string;
+	attachment: string;
+	unresolved: string;
+	link: string;
+}
+
 interface GraphSettings {
 	searchQuery: string;
 	showFiles: boolean;
@@ -32,6 +42,7 @@ interface GraphSettings {
 	existingOnly: boolean;
 	showOrphans: boolean;
 	groups: ColorGroup[];
+	colors: NodeColors;
 	showArrows: boolean;
 	textFadeThreshold: number;
 	nodeSize: number;
@@ -50,6 +61,15 @@ const DEFAULT_SETTINGS: GraphSettings = {
 	existingOnly: true,
 	showOrphans: true,
 	groups: [],
+	colors: {
+		folder: "#b3b3b3",
+		folderExpanded: "#7f6df2",
+		file: "#9a9a9a",
+		tag: "#44cf6e",
+		attachment: "#d9a05b",
+		unresolved: "#555555",
+		link: "#5a5a5a",
+	},
 	showArrows: false,
 	textFadeThreshold: 0.0,
 	nodeSize: 1.0,
@@ -87,7 +107,11 @@ export class FolderBranchGraphView extends ItemView {
 	}
 
 	private cloneDefaults(): GraphSettings {
-		return { ...DEFAULT_SETTINGS, groups: [] };
+		return {
+			...DEFAULT_SETTINGS,
+			groups: [],
+			colors: { ...DEFAULT_SETTINGS.colors },
+		};
 	}
 
 	getViewType(): string {
@@ -229,7 +253,45 @@ export class FolderBranchGraphView extends ItemView {
 			this.updateGraph();
 		};
 
-		// 2. GRUPLAR
+		// 2. RENKLER (RGB Palet)
+		const colorsBody = this.createAccordion("colors", "Renkler", false);
+
+		this.createColorPicker(colorsBody, "Klasörler", this.settings.colors.folder, (val) => {
+			this.settings.colors.folder = val;
+			this.applyColors();
+		});
+		this.createColorPicker(
+			colorsBody,
+			"Açık Klasörler",
+			this.settings.colors.folderExpanded,
+			(val) => {
+				this.settings.colors.folderExpanded = val;
+				this.applyColors();
+			}
+		);
+		this.createColorPicker(colorsBody, "Sayfalar", this.settings.colors.file, (val) => {
+			this.settings.colors.file = val;
+			this.applyColors();
+		});
+		this.createColorPicker(colorsBody, "Etiketler", this.settings.colors.tag, (val) => {
+			this.settings.colors.tag = val;
+			this.applyColors();
+		});
+		this.createColorPicker(colorsBody, "Ekler", this.settings.colors.attachment, (val) => {
+			this.settings.colors.attachment = val;
+			this.applyColors();
+		});
+		this.createColorPicker(
+			colorsBody,
+			"Bağlantı çizgileri",
+			this.settings.colors.link,
+			(val) => {
+				this.settings.colors.link = val;
+				this.applyColors();
+			}
+		);
+
+		// 3. GRUPLAR
 		const groupsBody = this.createAccordion("groups", "Gruplar", false);
 		const groupList = groupsBody.createDiv({ cls: "fbg-group-list" });
 
@@ -245,7 +307,7 @@ export class FolderBranchGraphView extends ItemView {
 				});
 				qInput.oninput = () => {
 					grp.query = qInput.value;
-					this.applyGroupColors();
+					this.applyColors();
 				};
 
 				const colorInput = row.createEl("input", {
@@ -255,7 +317,7 @@ export class FolderBranchGraphView extends ItemView {
 				});
 				colorInput.oninput = () => {
 					grp.color = colorInput.value;
-					this.applyGroupColors();
+					this.applyColors();
 				};
 
 				const delBtn = row.createEl("button", { cls: "fbg-icon-btn" });
@@ -263,7 +325,7 @@ export class FolderBranchGraphView extends ItemView {
 				delBtn.onclick = () => {
 					this.settings.groups.splice(idx, 1);
 					renderGroups();
-					this.applyGroupColors();
+					this.applyColors();
 				};
 			});
 		};
@@ -280,7 +342,7 @@ export class FolderBranchGraphView extends ItemView {
 			renderGroups();
 		};
 
-		// 3. GÖSTER
+		// 4. GÖSTER
 		const displayBody = this.createAccordion("display", "Göster", false);
 
 		this.createSwitch(displayBody, "Oklar", this.settings.showArrows, (v) => {
@@ -337,7 +399,7 @@ export class FolderBranchGraphView extends ItemView {
 		});
 		animBtn.onclick = () => this.runTimelapseAnimation();
 
-		// 4. GÜÇLER
+		// 5. GÜÇLER
 		const forcesBody = this.createAccordion("forces", "Güçler", false);
 
 		this.createSlider(
@@ -474,6 +536,32 @@ export class FolderBranchGraphView extends ItemView {
 		input.onchange = () => onChange(input.checked);
 	}
 
+	private createColorPicker(
+		parent: HTMLElement,
+		label: string,
+		initialValue: string,
+		onChange: (val: string) => void
+	) {
+		const row = parent.createDiv({ cls: "fbg-setting-row" });
+		row.createSpan({ text: label, cls: "fbg-setting-label" });
+
+		const rightWrap = row.createDiv({ cls: "fbg-color-row-right" });
+		const hexLabel = rightWrap.createSpan({
+			text: initialValue.toUpperCase(),
+			cls: "fbg-color-hex",
+		});
+		const input = rightWrap.createEl("input", {
+			type: "color",
+			cls: "fbg-color-swatch",
+			value: initialValue,
+		});
+
+		input.oninput = () => {
+			hexLabel.setText(input.value.toUpperCase());
+			onChange(input.value);
+		};
+	}
+
 	private createSlider(
 		parent: HTMLElement,
 		label: string,
@@ -534,11 +622,43 @@ export class FolderBranchGraphView extends ItemView {
 		return null;
 	}
 
-	private applyGroupColors() {
+	private getNodeFillColor(node: GraphNode): string {
+		const groupColor = this.getGroupColor(node);
+		if (groupColor) return groupColor;
+
+		switch (node.type) {
+			case "folder":
+				return this.expandedFolders.has(node.path)
+					? this.settings.colors.folderExpanded
+					: this.settings.colors.folder;
+			case "file":
+				return this.settings.colors.file;
+			case "tag":
+				return this.settings.colors.tag;
+			case "attachment":
+				return this.settings.colors.attachment;
+			case "unresolved":
+				return this.settings.colors.unresolved;
+		}
+	}
+
+	private applyColors() {
 		if (!this.rootGroup) return;
+
 		this.rootGroup
 			.selectAll<SVGCircleElement, GraphNode>(".fbg-circle")
-			.style("fill", (d) => this.getGroupColor(d) || "");
+			.style("fill", (d) => this.getNodeFillColor(d))
+			.style("stroke", (d) =>
+				d.type === "folder" ? this.settings.colors.folderExpanded : "none"
+			);
+
+		this.rootGroup
+			.selectAll<SVGLineElement, GraphLink>(".fbg-link")
+			.style("stroke", this.settings.colors.link);
+
+		this.svg
+			?.select<SVGPathElement>(".fbg-arrow-path")
+			.style("fill", this.settings.colors.link);
 	}
 
 	private applyVisualStyles() {
@@ -564,7 +684,7 @@ export class FolderBranchGraphView extends ItemView {
 			.style("stroke-width", `${this.settings.lineThickness}px`)
 			.attr("marker-end", this.settings.showArrows ? "url(#fbg-arrowhead)" : null);
 
-		this.applyGroupColors();
+		this.applyColors();
 	}
 
 	private applyForceParams() {
@@ -820,142 +940,4 @@ export class FolderBranchGraphView extends ItemView {
 			.attr("class", "fbg-links")
 			.selectAll<SVGLineElement, GraphLink>("line")
 			.data(links)
-			.enter()
-			.append("line")
-			.attr("class", (d) => `fbg-link fbg-link-${d.kind}`);
-
-		const nodeSel = this.rootGroup
-			.append("g")
-			.attr("class", "fbg-nodes")
-			.selectAll<SVGGElement, GraphNode>("g")
-			.data(nodes, (d) => d.id)
-			.enter()
-			.append("g")
-			.attr("class", (d) => {
-				const expandedCls =
-					d.type === "folder" && this.expandedFolders.has(d.path)
-						? " fbg-expanded"
-						: "";
-				return `fbg-node fbg-node-${d.type}${expandedCls}`;
-			});
-
-		nodeSel
-			.append("circle")
-			.attr("r", (d) => d.baseRadius * this.settings.nodeSize)
-			.attr("class", "fbg-circle");
-
-		nodeSel
-			.append("text")
-			.attr("class", "fbg-label")
-			.attr("dy", (d) => d.baseRadius * this.settings.nodeSize + 13)
-			.attr("text-anchor", "middle")
-			.text((d) => d.label);
-
-		nodeSel
-			.on("mouseenter", (_event, hovered) => {
-				const neighbors = adjacency.get(hovered.id) || new Set<string>();
-				nodeSel.classed(
-					"fbg-dimmed",
-					(d) => d.id !== hovered.id && !neighbors.has(d.id)
-				);
-				nodeSel.classed("fbg-hovered", (d) => d.id === hovered.id);
-				linkSel.classed("fbg-link-active", (l) => {
-					const s = (l.source as GraphNode).id;
-					const t = (l.target as GraphNode).id;
-					return s === hovered.id || t === hovered.id;
-				});
-				linkSel.classed("fbg-dimmed", (l) => {
-					const s = (l.source as GraphNode).id;
-					const t = (l.target as GraphNode).id;
-					return s !== hovered.id && t !== hovered.id;
-				});
-			})
-			.on("mouseleave", () => {
-				nodeSel.classed("fbg-dimmed", false).classed("fbg-hovered", false);
-				linkSel.classed("fbg-link-active", false).classed("fbg-dimmed", false);
-			});
-
-		nodeSel.on("click", (event: MouseEvent, d) => {
-			if (event.defaultPrevented) return;
-			if (d.type === "folder") {
-				if (this.expandedFolders.has(d.path)) {
-					this.expandedFolders.delete(d.path);
-				} else {
-					this.expandedFolders.add(d.path);
-				}
-				this.updateGraph();
-			} else if (d.type === "file" || d.type === "attachment") {
-				const file = this.app.vault.getAbstractFileByPath(d.path);
-				if (file instanceof TFile) {
-					this.app.workspace.getLeaf(false).openFile(file);
-				}
-			}
-		});
-
-		const drag = d3
-			.drag<SVGGElement, GraphNode>()
-			.on("start", (event, d) => {
-				if (!event.active && this.simulation) {
-					this.simulation.alphaTarget(0.3).restart();
-				}
-				d.fx = d.x;
-				d.fy = d.y;
-			})
-			.on("drag", (event, d) => {
-				d.fx = event.x;
-				d.fy = event.y;
-			})
-			.on("end", (event, d) => {
-				if (!event.active && this.simulation) {
-					this.simulation.alphaTarget(0);
-				}
-				d.fx = null;
-				d.fy = null;
-			});
-
-		nodeSel.call(drag);
-
-		const centerStrength = this.settings.centerForce * 0.065;
-		this.linkForceObj = d3
-			.forceLink<GraphNode, GraphLink>(links)
-			.id((d) => d.id)
-			.distance(this.settings.linkDistance * 0.55)
-			.strength(this.settings.linkForce * 0.35);
-		this.chargeForceObj = d3
-			.forceManyBody<GraphNode>()
-			.strength(-this.settings.repelForce * 38)
-			.distanceMax(450);
-		this.xForceObj = d3.forceX<GraphNode>(width / 2).strength(centerStrength);
-		this.yForceObj = d3.forceY<GraphNode>(height / 2).strength(centerStrength);
-
-		this.simulation = d3
-			.forceSimulation<GraphNode>(nodes)
-			.velocityDecay(0.22)
-			.alphaDecay(0.01)
-			.alphaMin(0.001)
-			.force("link", this.linkForceObj)
-			.force("charge", this.chargeForceObj)
-			.force("x", this.xForceObj)
-			.force("y", this.yForceObj)
-			.on("tick", () => {
-				linkSel
-					.attr("x1", (d) => (d.source as GraphNode).x ?? 0)
-					.attr("y1", (d) => (d.source as GraphNode).y ?? 0)
-					.attr("x2", (d) => (d.target as GraphNode).x ?? 0)
-					.attr("y2", (d) => (d.target as GraphNode).y ?? 0);
-
-				nodeSel.attr("transform", (d) => `translate(${d.x ?? 0},${d.y ?? 0})`);
-			});
-
-		this.applyVisualStyles();
-	}
-
-	async onClose() {
-		if (this.animateTimer !== null) {
-			window.clearInterval(this.animateTimer);
-			this.animateTimer = null;
-		}
-		this.simulation?.stop();
-		this.simulation = null;
-	}
-}
+			.enter
