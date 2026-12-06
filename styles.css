@@ -1,20 +1,126 @@
-.folder-graph-container {
-	display: flex;
-	flex-direction: column;
-	height: 100%;
-	padding: 0;
-}
-
-.folder-graph-toolbar {
-	display: flex;
-	gap: 8px;
-	padding: 8px 12px;
-	border-bottom: 1px solid var(--background-modifier-border);
-	background-color: var(--background-secondary);
-}
-
-.folder-graph-canvas {
-	flex: 1;
+.fbg-container {
+	position: relative;
 	width: 100%;
 	height: 100%;
+	padding: 0;
+	overflow: hidden;
+	background-color: var(--background-primary);
+}
+
+.fbg-canvas,
+.fbg-svg {
+	width: 100%;
+	height: 100%;
+	display: block;
+	cursor: grab;
+}
+
+.fbg-svg:active {
+	cursor: grabbing;
+}
+
+/* İnce Obsidian tarzı bağlantılar */
+.fbg-link {
+	stroke: var(--graph-line, rgba(160, 160, 160, 0.25));
+	stroke-width: 1px;
+	transition: stroke 0.15s ease, opacity 0.15s ease;
+}
+
+.fbg-link-active {
+	stroke: var(--interactive-accent, #7f6df2);
+	stroke-width: 1.5px;
+	opacity: 1 !important;
+}
+
+/* Dairesel sade düğümler */
+.fbg-node {
+	cursor: pointer;
+	transition: opacity 0.15s ease;
+}
+
+.fbg-node-folder .fbg-circle {
+	fill: var(--graph-node, #b3b3b3);
+	stroke: var(--interactive-accent, #7f6df2);
+	stroke-width: 1.5px;
+}
+
+.fbg-node-folder.fbg-expanded .fbg-circle {
+	fill: var(--interactive-accent, #7f6df2);
+}
+
+.fbg-node-file .fbg-circle {
+	fill: var(--graph-node, #8c8c8c);
+}
+
+.fbg-node-tag .fbg-circle {
+	fill: var(--graph-node-tag, #44cf6e);
+}
+
+.fbg-hovered .fbg-circle {
+	fill: var(--interactive-accent, #7f6df2) !important;
+}
+
+.fbg-label {
+	fill: var(--text-muted, #b3b3b3);
+	font-size: 11px;
+	font-family: var(--font-interface);
+	pointer-events: none;
+	user-select: none;
+	transition: fill 0.15s ease, opacity 0.15s ease;
+}
+
+.fbg-hovered .fbg-label {
+	fill: var(--text-normal, #ffffff);
+	font-weight: 500;
+}
+
+.fbg-dimmed {
+	opacity: 0.15;
+}
+
+/* Sağ üst yüzen Obsidian kontrol kutusu */
+.fbg-controls {
+	position: absolute;
+	top: 14px;
+	right: 14px;
+	width: 195px;
+	padding: 10px 12px;
+	border-radius: 8px;
+	background-color: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	z-index: 10;
+	opacity: 0.92;
+}
+
+.fbg-controls-title {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--text-normal);
+	margin-bottom: 2px;
+}
+
+.fbg-toggle-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 12px;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.fbg-btn-row {
+	display: flex;
+	gap: 6px;
+	margin-top: 4px;
+}
+
+.fbg-btn-row button {
+	flex: 1;
+	font-size: 11px;
+	padding: 4px 6px;
+	cursor: pointer;
 }
