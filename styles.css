@@ -22,6 +22,7 @@
 /* Bağlantılar ve oklar */
 .fbg-link {
 	stroke: var(--graph-line, rgba(160, 160, 160, 0.28));
+	stroke-opacity: 0.45;
 	transition: stroke 0.15s ease, opacity 0.15s ease;
 }
 
@@ -30,7 +31,8 @@
 }
 
 .fbg-link-active {
-	stroke: var(--interactive-accent, #7f6df2);
+	stroke: var(--interactive-accent, #7f6df2) !important;
+	stroke-opacity: 1;
 	opacity: 1 !important;
 }
 
@@ -41,29 +43,10 @@
 }
 
 .fbg-node-folder .fbg-circle {
-	fill: var(--graph-node, #b3b3b3);
-	stroke: var(--interactive-accent, #7f6df2);
 	stroke-width: 1.5px;
 }
 
-.fbg-node-folder.fbg-expanded .fbg-circle {
-	fill: var(--interactive-accent, #7f6df2);
-}
-
-.fbg-node-file .fbg-circle {
-	fill: var(--graph-node, #9a9a9a);
-}
-
-.fbg-node-tag .fbg-circle {
-	fill: var(--graph-node-tag, #44cf6e);
-}
-
-.fbg-node-attachment .fbg-circle {
-	fill: #d9a05b;
-}
-
 .fbg-node-unresolved .fbg-circle {
-	fill: var(--graph-node-unresolved, #555555);
 	opacity: 0.65;
 }
 
@@ -232,7 +215,7 @@
 	color: var(--text-normal);
 }
 
-/* Mor aç/kapa anahtarları (Obsidian stili) */
+/* Mor aç/kapa anahtarları */
 .fbg-setting-row {
 	display: flex;
 	align-items: center;
@@ -286,6 +269,38 @@
 
 .fbg-switch input:checked + .fbg-switch-slider::before {
 	transform: translateX(16px);
+}
+
+/* RGB Renk paleti satırları */
+.fbg-color-row-right {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.fbg-color-hex {
+	font-size: 11px;
+	font-family: var(--font-monospace);
+	color: var(--text-faint);
+}
+
+.fbg-color-swatch {
+	width: 26px;
+	height: 22px;
+	padding: 0;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	background: transparent;
+	cursor: pointer;
+}
+
+.fbg-color-swatch::-webkit-color-swatch-wrapper {
+	padding: 0;
+}
+
+.fbg-color-swatch::-webkit-color-swatch {
+	border: none;
+	border-radius: 5px;
 }
 
 /* Kaydırma çubukları */
