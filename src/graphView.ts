@@ -96,6 +96,7 @@ export class FolderBranchGraphView extends ItemView {
 	private panelOpen = true;
 	private openSections: Set<string> = new Set(["filters"]);
 	private animateTimer: number | null = null;
+	private refreshTimer: number | null = null;
 
 	private linkForceObj: d3.ForceLink<GraphNode, GraphLink> | null = null;
 	private chargeForceObj: d3.ForceManyBody<GraphNode> | null = null;
@@ -124,6 +125,16 @@ export class FolderBranchGraphView extends ItemView {
 
 	getIcon(): string {
 		return "git-fork";
+	}
+
+	private scheduleUpdate() {
+		if (this.refreshTimer !== null) {
+			window.clearTimeout(this.refreshTimer);
+		}
+		this.refreshTimer = window.setTimeout(() => {
+			this.refreshTimer = null;
+			this.updateGraph();
+		}, 200);
 	}
 
 	async onOpen() {
@@ -176,6 +187,23 @@ export class FolderBranchGraphView extends ItemView {
 			});
 
 		this.svg.call(zoom);
+
+		// Kasa ve metadata değişikliklerini canlı dinle
+		this.registerEvent(this.app.vault.on("create", () => this.scheduleUpdate()));
+		this.registerEvent(this.app.vault.on("delete", () => this.scheduleUpdate()));
+		this.registerEvent(
+			this.app.vault.on("rename", (file, oldPath) => {
+				if (this.expandedFolders.has(oldPath)) {
+					this.expandedFolders.delete(oldPath);
+					this.expandedFolders.add(file.path);
+				}
+				this.scheduleUpdate();
+			})
+		);
+		this.registerEvent(
+			this.app.metadataCache.on("resolved", () => this.scheduleUpdate())
+		);
+
 		this.updateGraph();
 	}
 
@@ -1071,11 +1099,3 @@ export class FolderBranchGraphView extends ItemView {
 	}
 
 	async onClose() {
-		if (this.animateTimer !== null) {
-			window.clearInterval(this.animateTimer);
-			this.animateTimer = null;
-		}
-		this.simulation?.stop();
-		this.simulation = null;
-	}
-}
