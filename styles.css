@@ -1,0 +1,20 @@
+.folder-graph-container {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	padding: 0;
+}
+
+.folder-graph-toolbar {
+	display: flex;
+	gap: 8px;
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--background-modifier-border);
+	background-color: var(--background-secondary);
+}
+
+.folder-graph-canvas {
+	flex: 1;
+	width: 100%;
+	height: 100%;
+}
