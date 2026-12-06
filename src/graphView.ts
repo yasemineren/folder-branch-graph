@@ -25,21 +25,17 @@ interface ColorGroup {
 }
 
 interface GraphSettings {
-	// Filtreler
 	searchQuery: string;
 	showFiles: boolean;
 	showTags: boolean;
 	showAttachments: boolean;
 	existingOnly: boolean;
 	showOrphans: boolean;
-	// Gruplar
 	groups: ColorGroup[];
-	// Göster
 	showArrows: boolean;
 	textFadeThreshold: number;
 	nodeSize: number;
 	lineThickness: number;
-	// Güçler
 	centerForce: number;
 	repelForce: number;
 	linkForce: number;
@@ -81,7 +77,6 @@ export class FolderBranchGraphView extends ItemView {
 	private openSections: Set<string> = new Set(["filters"]);
 	private animateTimer: number | null = null;
 
-	// Canlı kuvvet referansları
 	private linkForceObj: d3.ForceLink<GraphNode, GraphLink> | null = null;
 	private chargeForceObj: d3.ForceManyBody<GraphNode> | null = null;
 	private xForceObj: d3.ForceX<GraphNode> | null = null;
@@ -114,7 +109,6 @@ export class FolderBranchGraphView extends ItemView {
 
 		this.graphEl = container.createDiv({ cls: "fbg-canvas" });
 
-		// Panel kapalıyken sağ üstte görünen ayarlar ikonu
 		this.openBtnEl = container.createEl("button", {
 			cls: "fbg-open-panel-btn",
 			attr: { "aria-label": "Grafik Ayarları" },
@@ -125,12 +119,10 @@ export class FolderBranchGraphView extends ItemView {
 			this.syncPanelVisibility();
 		};
 
-		// Yüzen Obsidian tarzı ayar paneli
 		this.panelEl = container.createDiv({ cls: "fbg-panel" });
 		this.renderControlPanel();
 		this.syncPanelVisibility();
 
-		// SVG tuvali ve ok tanımı
 		this.svg = d3.select(this.graphEl).append("svg").attr("class", "fbg-svg");
 
 		const defs = this.svg.append("defs");
@@ -552,12 +544,10 @@ export class FolderBranchGraphView extends ItemView {
 	private applyVisualStyles() {
 		if (!this.rootGroup) return;
 
-		// Düğüm boyutu
 		this.rootGroup
 			.selectAll<SVGCircleElement, GraphNode>(".fbg-circle")
 			.attr("r", (d) => d.baseRadius * this.settings.nodeSize);
 
-		// Etiket konumu ve metin solma eşiği
 		const fadePoint = Math.max(0.15, 0.75 + this.settings.textFadeThreshold * 0.25);
 		const opacity =
 			this.currentZoom >= fadePoint
@@ -569,7 +559,6 @@ export class FolderBranchGraphView extends ItemView {
 			.attr("dy", (d) => d.baseRadius * this.settings.nodeSize + 13)
 			.style("opacity", String(opacity));
 
-		// Bağlantı kalınlığı ve oklar
 		this.rootGroup
 			.selectAll<SVGLineElement, GraphLink>(".fbg-link")
 			.style("stroke-width", `${this.settings.lineThickness}px`)
@@ -580,15 +569,15 @@ export class FolderBranchGraphView extends ItemView {
 
 	private applyForceParams() {
 		if (!this.simulation || !this.graphEl) return;
-		const centerStrength = this.settings.centerForce * 0.12;
-		const repelStrength = -this.settings.repelForce * 28;
+		const centerStrength = this.settings.centerForce * 0.065;
+		const repelStrength = -this.settings.repelForce * 38;
 
 		this.xForceObj?.strength(centerStrength);
 		this.yForceObj?.strength(centerStrength);
-		this.chargeForceObj?.strength(repelStrength);
+		this.chargeForceObj?.strength(repelStrength).distanceMax(450);
 		this.linkForceObj
-			?.distance(this.settings.linkDistance * 0.45)
-			.strength(this.settings.linkForce * 0.8);
+			?.distance(this.settings.linkDistance * 0.55)
+			.strength(this.settings.linkForce * 0.35);
 
 		this.simulation.alpha(0.35).restart();
 	}
@@ -736,7 +725,6 @@ export class FolderBranchGraphView extends ItemView {
 			}
 		}
 
-		// Görünür notlar arası [[wikilink]] bağlantıları
 		if (this.settings.showFiles && visibleFilePaths.size > 0) {
 			const resolvedLinks = this.app.metadataCache.resolvedLinks;
 			for (const sourcePath of visibleFilePaths) {
@@ -749,7 +737,6 @@ export class FolderBranchGraphView extends ItemView {
 				}
 			}
 
-			// "Yalnızca mevcut dosyalar" kapalıysa oluşturulmamış (hayalet) linkleri de göster
 			if (!this.settings.existingOnly) {
 				const unresolvedLinks = this.app.metadataCache.unresolvedLinks;
 				for (const sourcePath of visibleFilePaths) {
@@ -764,7 +751,6 @@ export class FolderBranchGraphView extends ItemView {
 			}
 		}
 
-		// Arama filtresi
 		let filteredNodes = nodes;
 		let filteredLinks = links;
 		const q = this.settings.searchQuery.trim().toLowerCase();
@@ -784,7 +770,6 @@ export class FolderBranchGraphView extends ItemView {
 			);
 		}
 
-		// Bağlantısızlar (orphans) filtresi
 		if (!this.settings.showOrphans) {
 			const connectedIds = new Set<string>();
 			for (const l of filteredLinks) {
@@ -930,28 +915,28 @@ export class FolderBranchGraphView extends ItemView {
 
 		nodeSel.call(drag);
 
-		const centerStrength = this.settings.centerForce * 0.12;
+		const centerStrength = this.settings.centerForce * 0.065;
 		this.linkForceObj = d3
 			.forceLink<GraphNode, GraphLink>(links)
 			.id((d) => d.id)
-			.distance(this.settings.linkDistance * 0.45)
-			.strength(this.settings.linkForce * 0.8);
+			.distance(this.settings.linkDistance * 0.55)
+			.strength(this.settings.linkForce * 0.35);
 		this.chargeForceObj = d3
 			.forceManyBody<GraphNode>()
-			.strength(-this.settings.repelForce * 28);
+			.strength(-this.settings.repelForce * 38)
+			.distanceMax(450);
 		this.xForceObj = d3.forceX<GraphNode>(width / 2).strength(centerStrength);
 		this.yForceObj = d3.forceY<GraphNode>(height / 2).strength(centerStrength);
 
 		this.simulation = d3
 			.forceSimulation<GraphNode>(nodes)
+			.velocityDecay(0.22)
+			.alphaDecay(0.01)
+			.alphaMin(0.001)
 			.force("link", this.linkForceObj)
 			.force("charge", this.chargeForceObj)
 			.force("x", this.xForceObj)
 			.force("y", this.yForceObj)
-			.force(
-				"collide",
-				d3.forceCollide<GraphNode>().radius((d) => d.baseRadius * this.settings.nodeSize + 14)
-			)
 			.on("tick", () => {
 				linkSel
 					.attr("x1", (d) => (d.source as GraphNode).x ?? 0)
