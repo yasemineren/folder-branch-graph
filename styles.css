@@ -19,20 +19,22 @@
 	cursor: grabbing;
 }
 
-/* İnce Obsidian tarzı bağlantılar */
+/* Bağlantılar ve oklar */
 .fbg-link {
-	stroke: var(--graph-line, rgba(160, 160, 160, 0.25));
-	stroke-width: 1px;
+	stroke: var(--graph-line, rgba(160, 160, 160, 0.28));
 	transition: stroke 0.15s ease, opacity 0.15s ease;
+}
+
+.fbg-arrow-path {
+	fill: var(--graph-line, rgba(160, 160, 160, 0.55));
 }
 
 .fbg-link-active {
 	stroke: var(--interactive-accent, #7f6df2);
-	stroke-width: 1.5px;
 	opacity: 1 !important;
 }
 
-/* Dairesel sade düğümler */
+/* Düğümler */
 .fbg-node {
 	cursor: pointer;
 	transition: opacity 0.15s ease;
@@ -49,11 +51,20 @@
 }
 
 .fbg-node-file .fbg-circle {
-	fill: var(--graph-node, #8c8c8c);
+	fill: var(--graph-node, #9a9a9a);
 }
 
 .fbg-node-tag .fbg-circle {
 	fill: var(--graph-node-tag, #44cf6e);
+}
+
+.fbg-node-attachment .fbg-circle {
+	fill: #d9a05b;
+}
+
+.fbg-node-unresolved .fbg-circle {
+	fill: var(--graph-node-unresolved, #555555);
+	opacity: 0.65;
 }
 
 .fbg-hovered .fbg-circle {
@@ -78,49 +89,289 @@
 	opacity: 0.15;
 }
 
-/* Sağ üst yüzen Obsidian kontrol kutusu */
-.fbg-controls {
+/* Sağ üst ayarlar butonu (panel kapalıyken) */
+.fbg-open-panel-btn {
 	position: absolute;
 	top: 14px;
 	right: 14px;
-	width: 195px;
-	padding: 10px 12px;
-	border-radius: 8px;
-	background-color: var(--background-secondary);
-	border: 1px solid var(--background-modifier-border);
-	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	z-index: 10;
-	opacity: 0.92;
-}
-
-.fbg-controls-title {
-	font-size: 12px;
-	font-weight: 600;
-	color: var(--text-normal);
-	margin-bottom: 2px;
-}
-
-.fbg-toggle-row {
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border-radius: 6px;
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	font-size: 12px;
+	justify-content: center;
+	background-color: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
 	color: var(--text-muted);
+	cursor: pointer;
+	z-index: 10;
+}
+
+.fbg-open-panel-btn:hover {
+	color: var(--text-normal);
+}
+
+/* Obsidian yerel grafik paneli tasarımı */
+.fbg-panel {
+	position: absolute;
+	top: 14px;
+	right: 14px;
+	width: 260px;
+	max-height: calc(100% - 28px);
+	overflow-y: auto;
+	border-radius: 10px;
+	background-color: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+	z-index: 10;
+}
+
+.fbg-section {
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.fbg-section:last-child {
+	border-bottom: none;
+}
+
+.fbg-section-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 10px 12px;
+	user-select: none;
+}
+
+.fbg-section-title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	cursor: pointer;
+	flex: 1;
+}
+
+.fbg-chevron {
+	display: flex;
+	color: var(--text-faint);
+}
+
+.fbg-chevron svg {
+	width: 14px;
+	height: 14px;
+}
+
+.fbg-section-title {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.fbg-header-actions {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.fbg-icon-btn {
+	background: transparent !important;
+	box-shadow: none !important;
+	border: none;
+	padding: 4px;
+	color: var(--text-muted);
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 4px;
+}
+
+.fbg-icon-btn:hover {
+	color: var(--text-normal);
+	background-color: var(--background-modifier-hover) !important;
+}
+
+.fbg-icon-btn svg {
+	width: 14px;
+	height: 14px;
+}
+
+.fbg-section-body {
+	flex-direction: column;
+	gap: 10px;
+	padding: 2px 14px 14px 14px;
+}
+
+/* Arama kutusu */
+.fbg-search-wrap {
+	position: relative;
+	display: flex;
+	align-items: center;
+}
+
+.fbg-search-icon {
+	position: absolute;
+	left: 9px;
+	display: flex;
+	color: var(--text-faint);
+	pointer-events: none;
+}
+
+.fbg-search-icon svg {
+	width: 14px;
+	height: 14px;
+}
+
+.fbg-search-input {
+	width: 100%;
+	padding: 6px 10px 6px 30px !important;
+	font-size: 12px;
+	border-radius: 6px;
+	background-color: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	color: var(--text-normal);
+}
+
+/* Mor aç/kapa anahtarları (Obsidian stili) */
+.fbg-setting-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.fbg-setting-label {
+	font-size: 13px;
+	color: var(--text-normal);
+}
+
+.fbg-switch {
+	position: relative;
+	display: inline-block;
+	width: 38px;
+	height: 22px;
+	flex-shrink: 0;
 	cursor: pointer;
 }
 
-.fbg-btn-row {
+.fbg-switch input {
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+
+.fbg-switch-slider {
+	position: absolute;
+	inset: 0;
+	background-color: var(--background-modifier-border-hover, #3e3e3e);
+	border-radius: 22px;
+	transition: 0.2s;
+}
+
+.fbg-switch-slider::before {
+	content: "";
+	position: absolute;
+	height: 16px;
+	width: 16px;
+	left: 3px;
+	bottom: 3px;
+	background-color: #ffffff;
+	border-radius: 50%;
+	transition: 0.2s;
+}
+
+.fbg-switch input:checked + .fbg-switch-slider {
+	background-color: var(--interactive-accent, #7f6df2);
+}
+
+.fbg-switch input:checked + .fbg-switch-slider::before {
+	transform: translateX(16px);
+}
+
+/* Kaydırma çubukları */
+.fbg-slider-block {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.fbg-slider-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.fbg-slider-val {
+	font-size: 12px;
+	color: var(--text-muted);
+	min-width: 32px;
+	font-variant-numeric: tabular-nums;
+}
+
+.fbg-slider {
+	flex: 1;
+	accent-color: var(--interactive-accent, #7f6df2);
+	cursor: pointer;
+}
+
+/* Butonlar ve gruplar */
+.fbg-action-row {
 	display: flex;
 	gap: 6px;
+	margin-top: 2px;
+}
+
+.fbg-btn-small {
+	flex: 1;
+	font-size: 11px;
+	padding: 5px 8px;
+	cursor: pointer;
+}
+
+.fbg-anim-wrap {
+	display: flex;
+	justify-content: flex-end;
 	margin-top: 4px;
 }
 
-.fbg-btn-row button {
+.fbg-btn-animate {
+	font-size: 12px;
+	padding: 6px 14px;
+	cursor: pointer;
+}
+
+.fbg-group-list {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.fbg-group-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.fbg-group-input {
 	flex: 1;
-	font-size: 11px;
-	padding: 4px 6px;
+	min-width: 0;
+	font-size: 12px;
+	padding: 4px 8px !important;
+}
+
+.fbg-color-picker {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: transparent;
+	cursor: pointer;
+}
+
+.fbg-btn-full {
+	width: 100%;
+	font-size: 12px;
+	padding: 6px;
 	cursor: pointer;
 }
