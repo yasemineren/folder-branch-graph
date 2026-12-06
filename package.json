@@ -1,17 +1,17 @@
 {
 	"name": "folder-branch-graph",
-	"version": "1.0.0",
-	"description": "Klasör merkezli dallanan Obsidian grafik eklentisi",
+	"version": "1.0.1",
+	"description": "Obsidian grafik görünümü stilinde klasör merkezli dallanan eklenti",
 	"main": "main.js",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production"
 	},
 	"dependencies": {
-		"cytoscape": "^3.30.2"
+		"d3": "^7.9.0"
 	},
 	"devDependencies": {
-		"@types/cytoscape": "^3.21.9",
+		"@types/d3": "^7.4.3",
 		"@types/node": "^20.11.0",
 		"builtin-modules": "^3.3.0",
 		"esbuild": "^0.24.0",
