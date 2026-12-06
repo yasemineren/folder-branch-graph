@@ -17,7 +17,6 @@
 
 A **folder-first, interactive graph view** for Obsidian built with D3 force physics. Start with a clean overview of your folders, then click any folder to dynamically branch out its notes, `#tags`, attachments, and `[[wikilinks]]`.
 
-<!-- BURAYA_DEMO_VIDEO_VEYA_GIF_LINKI_GELECEK -->
 
 ## Why Folder Branch Graph?
 
