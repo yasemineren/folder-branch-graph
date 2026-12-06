@@ -940,4 +940,142 @@ export class FolderBranchGraphView extends ItemView {
 			.attr("class", "fbg-links")
 			.selectAll<SVGLineElement, GraphLink>("line")
 			.data(links)
-			.enter
+			.enter()
+			.append("line")
+			.attr("class", (d) => `fbg-link fbg-link-${d.kind}`);
+
+		const nodeSel = this.rootGroup
+			.append("g")
+			.attr("class", "fbg-nodes")
+			.selectAll<SVGGElement, GraphNode>("g")
+			.data(nodes, (d) => d.id)
+			.enter()
+			.append("g")
+			.attr("class", (d) => {
+				const expandedCls =
+					d.type === "folder" && this.expandedFolders.has(d.path)
+						? " fbg-expanded"
+						: "";
+				return `fbg-node fbg-node-${d.type}${expandedCls}`;
+			});
+
+		nodeSel
+			.append("circle")
+			.attr("r", (d) => d.baseRadius * this.settings.nodeSize)
+			.attr("class", "fbg-circle");
+
+		nodeSel
+			.append("text")
+			.attr("class", "fbg-label")
+			.attr("dy", (d) => d.baseRadius * this.settings.nodeSize + 13)
+			.attr("text-anchor", "middle")
+			.text((d) => d.label);
+
+		nodeSel
+			.on("mouseenter", (_event, hovered) => {
+				const neighbors = adjacency.get(hovered.id) || new Set<string>();
+				nodeSel.classed(
+					"fbg-dimmed",
+					(d) => d.id !== hovered.id && !neighbors.has(d.id)
+				);
+				nodeSel.classed("fbg-hovered", (d) => d.id === hovered.id);
+				linkSel.classed("fbg-link-active", (l) => {
+					const s = (l.source as GraphNode).id;
+					const t = (l.target as GraphNode).id;
+					return s === hovered.id || t === hovered.id;
+				});
+				linkSel.classed("fbg-dimmed", (l) => {
+					const s = (l.source as GraphNode).id;
+					const t = (l.target as GraphNode).id;
+					return s !== hovered.id && t !== hovered.id;
+				});
+			})
+			.on("mouseleave", () => {
+				nodeSel.classed("fbg-dimmed", false).classed("fbg-hovered", false);
+				linkSel.classed("fbg-link-active", false).classed("fbg-dimmed", false);
+			});
+
+		nodeSel.on("click", (event: MouseEvent, d) => {
+			if (event.defaultPrevented) return;
+			if (d.type === "folder") {
+				if (this.expandedFolders.has(d.path)) {
+					this.expandedFolders.delete(d.path);
+				} else {
+					this.expandedFolders.add(d.path);
+				}
+				this.updateGraph();
+			} else if (d.type === "file" || d.type === "attachment") {
+				const file = this.app.vault.getAbstractFileByPath(d.path);
+				if (file instanceof TFile) {
+					this.app.workspace.getLeaf(false).openFile(file);
+				}
+			}
+		});
+
+		const drag = d3
+			.drag<SVGGElement, GraphNode>()
+			.on("start", (event, d) => {
+				if (!event.active && this.simulation) {
+					this.simulation.alphaTarget(0.3).restart();
+				}
+				d.fx = d.x;
+				d.fy = d.y;
+			})
+			.on("drag", (event, d) => {
+				d.fx = event.x;
+				d.fy = event.y;
+			})
+			.on("end", (event, d) => {
+				if (!event.active && this.simulation) {
+					this.simulation.alphaTarget(0);
+				}
+				d.fx = null;
+				d.fy = null;
+			});
+
+		nodeSel.call(drag);
+
+		const centerStrength = this.settings.centerForce * 0.065;
+		this.linkForceObj = d3
+			.forceLink<GraphNode, GraphLink>(links)
+			.id((d) => d.id)
+			.distance(this.settings.linkDistance * 0.55)
+			.strength(this.settings.linkForce * 0.35);
+		this.chargeForceObj = d3
+			.forceManyBody<GraphNode>()
+			.strength(-this.settings.repelForce * 38)
+			.distanceMax(450);
+		this.xForceObj = d3.forceX<GraphNode>(width / 2).strength(centerStrength);
+		this.yForceObj = d3.forceY<GraphNode>(height / 2).strength(centerStrength);
+
+		this.simulation = d3
+			.forceSimulation<GraphNode>(nodes)
+			.velocityDecay(0.22)
+			.alphaDecay(0.01)
+			.alphaMin(0.001)
+			.force("link", this.linkForceObj)
+			.force("charge", this.chargeForceObj)
+			.force("x", this.xForceObj)
+			.force("y", this.yForceObj)
+			.on("tick", () => {
+				linkSel
+					.attr("x1", (d) => (d.source as GraphNode).x ?? 0)
+					.attr("y1", (d) => (d.source as GraphNode).y ?? 0)
+					.attr("x2", (d) => (d.target as GraphNode).x ?? 0)
+					.attr("y2", (d) => (d.target as GraphNode).y ?? 0);
+
+				nodeSel.attr("transform", (d) => `translate(${d.x ?? 0},${d.y ?? 0})`);
+			});
+
+		this.applyVisualStyles();
+	}
+
+	async onClose() {
+		if (this.animateTimer !== null) {
+			window.clearInterval(this.animateTimer);
+			this.animateTimer = null;
+		}
+		this.simulation?.stop();
+		this.simulation = null;
+	}
+}
