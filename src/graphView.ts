@@ -1099,3 +1099,15 @@ export class FolderBranchGraphView extends ItemView {
 	}
 
 	async onClose() {
+		if (this.animateTimer !== null) {
+			window.clearInterval(this.animateTimer);
+			this.animateTimer = null;
+		}
+		if (this.refreshTimer !== null) {
+			window.clearTimeout(this.refreshTimer);
+			this.refreshTimer = null;
+		}
+		this.simulation?.stop();
+		this.simulation = null;
+	}
+}
