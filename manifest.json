@@ -1,0 +1,9 @@
+{
+	"id": "folder-branch-graph",
+	"name": "Folder Branch Graph",
+	"version": "1.0.0",
+	"minAppVersion": "1.5.0",
+	"description": "Klasör merkezli, tıklamayla sayfalara ve etiketlere dallanan grafik görünümü.",
+	"author": "Senin Adın",
+	"isDesktopOnly": false
+}
