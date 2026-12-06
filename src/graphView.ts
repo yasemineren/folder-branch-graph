@@ -957,4 +957,20 @@ export class FolderBranchGraphView extends ItemView {
 					.attr("x1", (d) => (d.source as GraphNode).x ?? 0)
 					.attr("y1", (d) => (d.source as GraphNode).y ?? 0)
 					.attr("x2", (d) => (d.target as GraphNode).x ?? 0)
-					.attr("y2", (d) => (d.target as
+					.attr("y2", (d) => (d.target as GraphNode).y ?? 0);
+
+				nodeSel.attr("transform", (d) => `translate(${d.x ?? 0},${d.y ?? 0})`);
+			});
+
+		this.applyVisualStyles();
+	}
+
+	async onClose() {
+		if (this.animateTimer !== null) {
+			window.clearInterval(this.animateTimer);
+			this.animateTimer = null;
+		}
+		this.simulation?.stop();
+		this.simulation = null;
+	}
+}
