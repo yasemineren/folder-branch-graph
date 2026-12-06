@@ -1,7 +1,7 @@
 {
 	"id": "folder-branch-graph",
 	"name": "Folder Branch Graph",
-	"version": "1.0.4",
+	"version": "1.0.5",
 	"minAppVersion": "1.5.0",
 	"description": "Obsidian grafik görünümü stilinde klasör merkezli, hareketli ve dallanan grafik.",
 	"author": "yasemineren",
