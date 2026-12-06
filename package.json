@@ -1,0 +1,21 @@
+{
+	"name": "folder-branch-graph",
+	"version": "1.0.0",
+	"description": "Klasör merkezli dallanan Obsidian grafik eklentisi",
+	"main": "main.js",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production"
+	},
+	"dependencies": {
+		"cytoscape": "^3.30.2"
+	},
+	"devDependencies": {
+		"@types/cytoscape": "^3.21.9",
+		"@types/node": "^20.11.0",
+		"builtin-modules": "^3.3.0",
+		"esbuild": "^0.24.0",
+		"obsidian": "latest",
+		"typescript": "^5.5.4"
+	}
+}
