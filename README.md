@@ -1,12 +1,23 @@
 # Folder Branch Graph for Obsidian
 
-![Version](https://img.shields.io/github/v/release/yasemineren/folder-branch-graph?style=flat-square&color=7f6df2)
-![Downloads](https://img.shields.io/github/downloads/yasemineren/folder-branch-graph/total?style=flat-square)
-![License](https://img.shields.io/github/license/yasemineren/folder-branch-graph?style=flat-square)
+<p align="left">
+  <a href="https://github.com/yasemineren/folder-branch-graph/releases">
+    <img src="https://img.shields.io/github/v/release/yasemineren/folder-branch-graph?style=for-the-badge&logo=obsidian&logoColor=white&color=7f6df2&labelColor=1e1e1e" alt="Version" />
+  </a>
+  <a href="https://github.com/yasemineren/folder-branch-graph/releases">
+    <img src="https://img.shields.io/github/downloads/yasemineren/folder-branch-graph/total?style=for-the-badge&logo=github&logoColor=white&color=44cf6e&labelColor=1e1e1e" alt="Downloads" />
+  </a>
+  <a href="https://github.com/yasemineren/folder-branch-graph/stargazers">
+    <img src="https://img.shields.io/github/stars/yasemineren/folder-branch-graph?style=for-the-badge&logo=github&logoColor=white&color=a855f7&labelColor=1e1e1e" alt="Stars" />
+  </a>
+  <a href="https://github.com/yasemineren/folder-branch-graph/blob/main/LICENSE">
+    <img src="https://img.shields.io/github/license/yasemineren/folder-branch-graph?style=for-the-badge&color=3b82f6&labelColor=1e1e1e" alt="License" />
+  </a>
+</p>
 
 A **folder-first, interactive graph view** for Obsidian built with D3 force physics. Start with a clean overview of your folders, then click any folder to dynamically branch out its notes, `#tags`, attachments, and `[[wikilinks]]`.
 
-
+<!-- BURAYA_DEMO_VIDEO_VEYA_GIF_LINKI_GELECEK -->
 
 ## Why Folder Branch Graph?
 
