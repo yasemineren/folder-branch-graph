@@ -1,0 +1,39 @@
+name: Build and Release Obsidian Plugin
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Sürüm numarası (manifest.json ile aynı olmalı)"
+        required: true
+        default: "1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Paketleri yükle ve derle
+        run: |
+          npm install
+          npm run build
+
+      - name: GitHub Release yayınla
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version }}
+          name: ${{ inputs.version }}
+          files: |
+            main.js
+            manifest.json
+            styles.css
