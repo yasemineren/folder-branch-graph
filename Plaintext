@@ -1,0 +1,9 @@
+folder-branch-graph/
+├── src/
+│   ├── main.ts
+│   └── graphView.ts
+├── manifest.json
+├── package.json
+├── tsconfig.json
+├── esbuild.config.mjs
+└── styles.css
